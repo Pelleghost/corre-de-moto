@@ -20,7 +20,7 @@ function esc(s){ const d=document.createElement("div"); d.textContent=s==null?""
 let todos=[], mes=hoje().slice(0,7);
 const diasAbertos=new Set(), catsAbertas=new Set();
 try{ todos=JSON.parse(localStorage.getItem(CHAVE))||[]; }catch{ todos=[]; }
-function guardar(){ try{ localStorage.setItem(CHAVE,JSON.stringify(todos)); }catch{ mostrar("Não consegui guardar no celular. Libere espaço e tente de novo."); } }
+function guardar(){ try{ localStorage.setItem(CHAVE,JSON.stringify(todos)); }catch{ if(!(typeof Nuvem!=="undefined"&&Nuvem.ativo())) mostrar("Não consegui guardar no celular. Libere espaço e tente de novo."); } if(typeof Nuvem!=="undefined") Nuvem.enviar("registros"); }
 if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 const novoId = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function adicionar(it){ const l={id:novoId(),...it}; todos=[...todos,l]; guardar(); return l; }
@@ -355,4 +355,6 @@ function lerLinkGanhos(){
 }
 lerLinkGanhos();
 window.addEventListener("hashchange",lerLinkGanhos);
+// dados online (quando aberto pelo claude.ai): o banco manda, e eu (Claude) lanço do PC
+if(typeof Nuvem!=="undefined") Nuvem.iniciar({registros:{pegar:()=>todos, trocar:a=>{ todos=a; try{ localStorage.setItem(CHAVE,JSON.stringify(todos)); }catch{} render(); }}});
 if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
